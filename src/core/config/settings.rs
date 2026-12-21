@@ -23,6 +23,8 @@ pub struct Settings {
     pub window: WindowConfig,
     #[serde(default)]
     pub walt: WaltConfig,
+    #[serde(default)]
+    pub power: PowerConfig,
     #[serde(default = "default_modes")]
     pub modes: HashMap<String, FasMode>,
 }
@@ -72,6 +74,7 @@ impl Default for Settings {
             thermal: ThermalConfig::default(),
             window: WindowConfig::default(),
             walt: WaltConfig::default(),
+            power: PowerConfig::default(),
             modes: default_modes(),
         }
     }
@@ -189,6 +192,28 @@ impl Default for WindowConfig {
 
 fn default_auto_rotation() -> bool {
     false
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PowerConfig {
+    /// Battery Saver detection source:
+    ///   "off"  = use native Binder isPowerSaveMode() (original behavior)
+    ///   "on"   = always use `settings get global low_power`
+    ///   "auto" = use low_power on MIUI/HyperOS, Binder otherwise (default)
+    #[serde(default = "default_battery_saver_source")]
+    pub battery_saver_source: String,
+}
+
+fn default_battery_saver_source() -> String {
+    "auto".to_string()
+}
+
+impl Default for PowerConfig {
+    fn default() -> Self {
+        Self {
+            battery_saver_source: default_battery_saver_source(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

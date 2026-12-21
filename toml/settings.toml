@@ -34,6 +34,13 @@ default = "balance"
 [thermal]
 enabled = true
 
+[power]
+# Battery Saver detection source:
+#   "off"  = native Binder isPowerSaveMode() (original behavior)
+#   "on"   = always `settings get global low_power`
+#   "auto" = low_power on MIUI/HyperOS, Binder otherwise (default)
+battery_saver_source = "auto"
+
 [modes.powersave]
 margin = 5.0
 thermal_threshold = 80.0

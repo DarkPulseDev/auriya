@@ -53,6 +53,37 @@ pub async fn handle_doctor(client: &IpcClient, hw_dump: bool) -> Result<()> {
         false => report("FAIL", "Native Binder", "servicemanager unavailable"),
     }
 
+    // 2b. PowerKeeper / MIUI Battery Saver override detection
+    #[cfg(target_os = "android")]
+    {
+        let is_miui = crate::platform::common::info::props::get_system_property("ro.miui.ui.version.name").is_some()
+            || crate::platform::common::info::props::get_system_property("ro.miui.ui.version.code").is_some();
+        if is_miui {
+            let low_power = crate::cli::commands::binder::util::read_system_setting("global", "low_power");
+            let binder_saver = crate::platform::binder::is_power_save_mode().unwrap_or(false);
+            let low_power_bool = low_power.trim() == "1";
+            if low_power_bool != binder_saver {
+                report(
+                    "WARN",
+                    "PowerKeeper",
+                    &format!(
+                        "MIUI detected; Binder reports {} but low_power={} (override active)",
+                        if binder_saver { "ON" } else { "OFF" },
+                        low_power.trim()
+                    ),
+                );
+            } else {
+                report("OK", "PowerKeeper", "MIUI detected; Binder and low_power agree");
+            }
+        } else {
+            report("OK", "PowerKeeper", "not MIUI/HyperOS");
+        }
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        report("OK", "PowerKeeper", "host mock mode");
+    }
+
     // 3. Stable AIDL HALs
     #[cfg(target_os = "android")]
     {

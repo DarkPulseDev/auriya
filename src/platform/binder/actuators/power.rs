@@ -43,22 +43,37 @@ fn get_set_power_save_mode_code() -> u32 {
 
 /// Query whether Android OS Battery Saver is currently active.
 ///
-/// On MIUI/HyperOS (and other ROMs) the `power` Binder service may
-/// report a stale `true` for isPowerSaveMode() even when Battery Saver
-/// is off.  We read `settings get global low_power` instead, which
-/// reflects the state the user/system actually set, falling back to the
-/// native Binder call when the setting returns an unexpected value.
+/// Query whether Android OS Battery Saver is currently active.
+///
+/// The detection source is controlled by `power.battery_saver_source`
+/// in settings.toml:
+///   "off"  = native Binder isPowerSaveMode() (original behavior)
+///   "on"   = always `settings get global low_power`
+///   "auto" = low_power on all devices (default, recommended)
+///
+/// `settings get global low_power` reflects the state the user/system
+/// actually set and is not affected by PowerKeeper overriding the
+/// `power` Binder service on MIUI/HyperOS.
 pub fn is_power_save_mode() -> Result<bool> {
     #[cfg(target_os = "android")]
     {
-        // Battery Saver detection via `settings get global low_power`.
-        // On MIUI/HyperOS (and other ROMs) the `power` Binder service
-        // may report a stale `true` for isPowerSaveMode() even when
-        // Battery Saver is off.  Reading the global `low_power` setting
-        // gives the authoritative state the user/system actually set.
-        // Falls back to the native Binder call only when the setting
-        // returns an unexpected value.
-        {
+        // Read the battery_saver_source setting from settings.toml.
+        //   "off"  = native Binder isPowerSaveMode() (original behavior)
+        //   "on"   = always `settings get global low_power`
+        //   "auto" = low_power on all devices (default, recommended)
+        let source = crate::core::config::Settings::load(
+            crate::core::config::settings_path(),
+        )
+        .map(|s| s.power.battery_saver_source)
+        .unwrap_or_else(|_| "auto".to_string());
+
+        let use_low_power = match source.as_str() {
+            "off" => false,
+            "on" => true,
+            _ => true, // "auto" or unknown -> use low_power (works everywhere)
+        };
+
+        if use_low_power {
             let out = std::process::Command::new("settings")
                 .args(["get", "global", "low_power"])
                 .output();
