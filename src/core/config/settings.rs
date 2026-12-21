@@ -25,6 +25,8 @@ pub struct Settings {
     pub walt: WaltConfig,
     #[serde(default)]
     pub power: PowerConfig,
+    #[serde(default)]
+    pub battery: BatteryConfig,
     #[serde(default = "default_modes")]
     pub modes: HashMap<String, FasMode>,
 }
@@ -75,6 +77,7 @@ impl Default for Settings {
             window: WindowConfig::default(),
             walt: WaltConfig::default(),
             power: PowerConfig::default(),
+            battery: BatteryConfig::default(),
             modes: default_modes(),
         }
     }
@@ -90,6 +93,13 @@ pub struct DaemonConfig {
 
     #[serde(default = "default_mode")]
     pub default_mode: String,
+
+    #[serde(default = "default_auto_gamelist")]
+    pub auto_gamelist: bool,
+}
+
+fn default_auto_gamelist() -> bool {
+    false
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -192,6 +202,33 @@ impl Default for WindowConfig {
 
 fn default_auto_rotation() -> bool {
     false
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BatteryConfig {
+    /// Enable battery charge limit (stop charging at charge_limit_percent).
+    #[serde(default = "default_charge_limit_enabled")]
+    pub charge_limit_enabled: bool,
+    /// Charge limit percentage (50-100). Only used when charge_limit_enabled is true.
+    #[serde(default = "default_charge_limit_percent")]
+    pub charge_limit_percent: u8,
+}
+
+fn default_charge_limit_enabled() -> bool {
+    false
+}
+
+fn default_charge_limit_percent() -> u8 {
+    80
+}
+
+impl Default for BatteryConfig {
+    fn default() -> Self {
+        Self {
+            charge_limit_enabled: default_charge_limit_enabled(),
+            charge_limit_percent: default_charge_limit_percent(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

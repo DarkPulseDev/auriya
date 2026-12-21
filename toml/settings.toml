@@ -2,6 +2,8 @@
 log_level = "info"
 check_interval_ms = 2000
 default_mode = "balance"
+# Auto-add foreground apps to gamelist after 5 minutes
+auto_gamelist = false
 
 [cpu]
 default_governor = "schedutil"
@@ -40,6 +42,12 @@ enabled = true
 #   "on"   = always `settings get global low_power`
 #   "auto" = low_power on MIUI/HyperOS, Binder otherwise (default)
 battery_saver_source = "auto"
+
+[battery]
+# Enable battery charge limit (stop charging at charge_limit_percent).
+charge_limit_enabled = false
+# Charge limit percentage (50-100).
+charge_limit_percent = 80
 
 [modes.powersave]
 margin = 5.0

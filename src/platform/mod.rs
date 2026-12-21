@@ -1,3 +1,4 @@
+pub mod battery;
 pub mod binder;
 pub mod common;
 pub mod cpu;
@@ -6,6 +7,7 @@ pub mod thermal;
 pub mod vendor;
 
 // Re-exports from common
+pub use battery::apply_charge_limit;
 pub use common::display;
 pub use common::display::DisplayMode;
 pub use common::info;

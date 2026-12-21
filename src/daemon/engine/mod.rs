@@ -191,6 +191,12 @@ impl Daemon {
             cfg.settings.walt.auto_tune,
         );
 
+        // Apply battery charge limit if enabled
+        if cfg.settings.battery.charge_limit_enabled {
+            let limit = cfg.settings.battery.charge_limit_percent as u64;
+            let _ = crate::platform::battery::apply_charge_limit(limit);
+        }
+
         let shared_settings = Arc::new(RwLock::new(cfg.settings));
         let shared_gamelist = Arc::new(RwLock::new(Arc::new(cfg.gamelist)));
 
