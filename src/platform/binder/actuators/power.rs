@@ -13,16 +13,6 @@ pub const TRANSACTION_IS_POWER_SAVE_MODE: u32 = 24;
 pub const TRANSACTION_SET_POWER_SAVE_MODE_ENABLED: u32 = 26;
 pub const TRANSACTION_IS_BATTERY_SAVER_SUPPORTED: u32 = 18;
 
-/// Detect whether running on MIUI/HyperOS (Xiaomi), where PowerKeeper
-/// overrides the `power` Binder service and `isPowerSaveMode()` may
-/// report a stale/incorrect value.
-#[cfg(target_os = "android")]
-fn is_miui() -> bool {
-    crate::platform::common::info::props::get_system_property("ro.miui.ui.version.name").is_some()
-        || crate::platform::common::info::props::get_system_property("ro.miui.ui.version.code").is_some()
-        || crate::platform::common::info::props::get_system_property("ro.miui.product.home").is_some()
-}
-
 #[cfg(target_os = "android")]
 fn sdk_level() -> u32 {
     static SDK: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
@@ -53,19 +43,24 @@ fn get_set_power_save_mode_code() -> u32 {
 
 /// Query whether Android OS Battery Saver is currently active.
 ///
-/// On MIUI/HyperOS the `power` Binder service may report a stale `true`
-/// even when Battery Saver is off (PowerKeeper overrides the service).
-/// On those ROMs we read `settings get system POWER_SAVE_MODE_OPEN`
-/// instead, falling back to the native Binder call when the setting
-/// is unavailable or returns an unexpected value.
+/// On MIUI/HyperOS (and other ROMs) the `power` Binder service may
+/// report a stale `true` for isPowerSaveMode() even when Battery Saver
+/// is off.  We read `settings get global low_power` instead, which
+/// reflects the state the user/system actually set, falling back to the
+/// native Binder call when the setting returns an unexpected value.
 pub fn is_power_save_mode() -> Result<bool> {
     #[cfg(target_os = "android")]
     {
-        // MIUI/HyperOS bypass: avoid the Binder path that may report
-        // a false positive.
-        if is_miui() {
+        // Battery Saver detection via `settings get global low_power`.
+        // On MIUI/HyperOS (and other ROMs) the `power` Binder service
+        // may report a stale `true` for isPowerSaveMode() even when
+        // Battery Saver is off.  Reading the global `low_power` setting
+        // gives the authoritative state the user/system actually set.
+        // Falls back to the native Binder call only when the setting
+        // returns an unexpected value.
+        {
             let out = std::process::Command::new("settings")
-                .args(["get", "system", "POWER_SAVE_MODE_OPEN"])
+                .args(["get", "global", "low_power"])
                 .output();
             if let Ok(o) = out {
                 let val = String::from_utf8_lossy(&o.stdout).trim().to_string();
@@ -73,10 +68,9 @@ pub fn is_power_save_mode() -> Result<bool> {
                     "1" | "true" => return Ok(true),
                     "0" | "false" => return Ok(false),
                     _ => {
-                        // Unexpected/empty value – fall through to Binder.
                         tracing::debug!(
                             target: "auriya::binder",
-                            "MIUI POWER_SAVE_MODE_OPEN returned '{}', falling back to Binder",
+                            "low_power returned '{}', falling back to Binder",
                             val
                         );
                     }
