@@ -1,0 +1,19 @@
+name: Nightly Auriya
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "0 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nightly:
+    uses: ./.github/workflows/build-jobs.yml
+    with:
+      variant: Nightly
+    secrets: inherit
