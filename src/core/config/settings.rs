@@ -27,6 +27,14 @@ pub struct Settings {
     pub power: PowerConfig,
     #[serde(default)]
     pub battery: BatteryConfig,
+    #[serde(default)]
+    pub background: BackgroundConfig,
+    #[serde(default)]
+    pub wakelock: WakeLockConfig,
+    #[serde(default)]
+    pub thermalcore: ThermalcoreConfig,
+    #[serde(default)]
+    pub preload: PreloadConfig,
     #[serde(default = "default_modes")]
     pub modes: HashMap<String, FasMode>,
 }
@@ -78,6 +86,10 @@ impl Default for Settings {
             walt: WaltConfig::default(),
             power: PowerConfig::default(),
             battery: BatteryConfig::default(),
+            background: BackgroundConfig::default(),
+            wakelock: WakeLockConfig::default(),
+            thermalcore: ThermalcoreConfig::default(),
+            preload: PreloadConfig::default(),
             modes: default_modes(),
         }
     }
@@ -228,6 +240,78 @@ impl Default for BatteryConfig {
             charge_limit_enabled: default_charge_limit_enabled(),
             charge_limit_percent: default_charge_limit_percent(),
         }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BackgroundConfig {
+    #[serde(default = "default_background_enabled")]
+    pub enabled: bool,
+}
+
+fn default_background_enabled() -> bool { false }
+
+impl Default for BackgroundConfig {
+    fn default() -> Self {
+        Self { enabled: default_background_enabled() }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct WakeLockConfig {
+    #[serde(default = "default_wakelock_enabled")]
+    pub enabled: bool,
+    #[serde(default = "default_wakelock_threshold")]
+    pub threshold: usize,
+}
+
+fn default_wakelock_enabled() -> bool { false }
+fn default_wakelock_threshold() -> usize { 10 }
+
+impl Default for WakeLockConfig {
+    fn default() -> Self {
+        Self {
+            enabled: default_wakelock_enabled(),
+            threshold: default_wakelock_threshold(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ThermalcoreConfig {
+    #[serde(default = "default_thermalcore_enabled")]
+    pub enabled: bool,
+    #[serde(default = "default_thermalcore_threshold")]
+    pub threshold_c: f64,
+    #[serde(default = "default_thermalcore_hysteresis")]
+    pub hysteresis_c: f64,
+}
+
+fn default_thermalcore_enabled() -> bool { false }
+fn default_thermalcore_threshold() -> f64 { 80.0 }
+fn default_thermalcore_hysteresis() -> f64 { 5.0 }
+
+impl Default for ThermalcoreConfig {
+    fn default() -> Self {
+        Self {
+            enabled: default_thermalcore_enabled(),
+            threshold_c: default_thermalcore_threshold(),
+            hysteresis_c: default_thermalcore_hysteresis(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PreloadConfig {
+    #[serde(default = "default_preload_enabled")]
+    pub enabled: bool,
+}
+
+fn default_preload_enabled() -> bool { false }
+
+impl Default for PreloadConfig {
+    fn default() -> Self {
+        Self { enabled: default_preload_enabled() }
     }
 }
 

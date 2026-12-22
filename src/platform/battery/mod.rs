@@ -30,3 +30,17 @@ pub fn apply_charge_limit(percent: u64) -> Result<()> {
         Ok(())
     }
 }
+
+/// Read current battery charge limit from sysfs.
+pub fn get_charge_limit() -> Option<u64> {
+    #[cfg(target_os = "android")]
+    {
+        std::fs::read_to_string("/sys/class/power_supply/battery/charge_control_limit")
+            .ok()
+            .and_then(|s| s.trim().parse::<u64>().ok())
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        Some(0)
+    }
+}

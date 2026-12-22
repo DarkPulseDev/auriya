@@ -1,10 +1,14 @@
+pub mod background;
 pub mod battery;
 pub mod binder;
 pub mod common;
 pub mod cpu;
 pub mod gpu;
+pub mod preload;
 pub mod thermal;
+pub mod thermalcore;
 pub mod vendor;
+pub mod wakelock;
 
 // Re-exports from common
 pub use battery::apply_charge_limit;

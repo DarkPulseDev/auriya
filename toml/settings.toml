@@ -49,6 +49,28 @@ charge_limit_enabled = false
 # Charge limit percentage (50-100).
 charge_limit_percent = 80
 
+[background]
+# Freeze dormant background services to save battery.
+enabled = false
+
+[wakelock]
+# Monitor wake locks and warn on leaks.
+enabled = false
+# Number of active wake locks before warning.
+threshold = 10
+
+[thermalcore]
+# Gradual thermal management (smoother than step-down throttling).
+enabled = false
+# Temperature threshold in Celsius.
+threshold_c = 80.0
+# Hysteresis in Celsius.
+hysteresis_c = 5.0
+
+[preload]
+# Preload game .so libraries into RAM on launch.
+enabled = false
+
 [modes.powersave]
 margin = 5.0
 thermal_threshold = 80.0
