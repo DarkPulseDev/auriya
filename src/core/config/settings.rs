@@ -231,7 +231,7 @@ fn default_charge_limit_enabled() -> bool {
 }
 
 fn default_charge_limit_percent() -> u8 {
-    80
+    100
 }
 
 impl Default for BatteryConfig {
